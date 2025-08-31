@@ -13,7 +13,6 @@ import (
 type Config struct {
 	CheckInterval time.Duration
 	Containers    []string
-	RegistryURL   string
 	RegistryAuth  registry.AuthConfig
 	WatchedRepos  []string
 }
@@ -24,7 +23,6 @@ func Load() Config {
 	}
 	intervalStr := getenv("SAILOR_INTERVAL", "300")
 	intervalSec, err := strconv.Atoi(intervalStr)
-	registryURL := getenv("SAILOR_REGISTRY_URL", "ghcr.io")
 	if err != nil {
 		log.Info("Invalid SAILOR_INTERVAL, using default 300s:", err)
 		intervalSec = 300
@@ -40,7 +38,6 @@ func Load() Config {
 	return Config{
 		CheckInterval: time.Duration(intervalSec) * time.Second,
 		Containers:    []string{},
-		RegistryURL:   registryURL,
 		RegistryAuth: registry.AuthConfig{
 			Username: getenv("SAILOR_REGISTRY_USER", ""),
 			Password: getenv("SAILOR_REGISTRY_PASS", ""),

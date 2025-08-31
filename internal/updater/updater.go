@@ -2,7 +2,6 @@ package updater
 
 import (
 	"context"
-	"fmt"
 	"sailor/internal/config"
 	"sailor/internal/docker"
 	"sailor/internal/registry"
@@ -24,32 +23,28 @@ func CheckAndUpdate(cfg config.Config) {
 		return
 	}
 	for _, ctr := range containers {
-		fmt.Println("*****************")
-		fmt.Println(ctr.Image)
-		fmt.Println("*****************")
 
-		repo, tag := docker.ParseImageReference(ctr.Image)
-		fmt.Println(cfg.WatchedRepos)
+		registryURL, repo, tag := docker.ParseImageRef(ctr.Image)
 		if len(cfg.WatchedRepos) > 0 {
-			println(isWatchedRepo(repo, cfg.WatchedRepos))
-			if !isWatchedRepo(repo, cfg.WatchedRepos) {
+			if !isWatchedRepo(ctr.Image, cfg.WatchedRepos) {
 				log.Info("Skipping image:", ctr.Image)
 				continue
 
 			}
 		}
-		latest, err := registry.GetLatestDigest(ctr.Image, tag, cfg.RegistryAuth, cfg.RegistryURL)
+		latest, err := registry.GetLatestDigest(repo, tag, cfg.RegistryAuth, registryURL)
 		if err != nil {
 			log.Error("Registry error:", err)
 			continue
 		}
 		if ctr.Image != latest {
 			log.Info("Updating container:", ctr.ID)
-			err := client.PullImage(ctx, ctr.Image)
+			err := client.PullImage(ctx, ctr.Image, cfg.RegistryAuth, registryURL)
 			if err != nil {
 				log.Error("Pull failed:", err)
 				continue
 			}
+			//delete previous, create from new image
 			err = client.RestartContainer(ctx, ctr.ID)
 			if err != nil {
 				log.Error("Restart failed:", err)
