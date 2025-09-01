@@ -33,11 +33,12 @@ func CheckAndUpdate(cfg config.Config) {
 			}
 		}
 		latest, err := registry.GetLatestDigest(repo, tag, cfg.RegistryAuth, registryURL)
+
 		if err != nil {
 			log.Error("Registry error:", err)
 			continue
 		}
-		if ctr.Image != latest {
+		if ctr.ImageID != latest {
 			log.Info("Updating container:", ctr.ID)
 			err := client.PullImage(ctx, ctr.Image, cfg.RegistryAuth, registryURL)
 			if err != nil {
@@ -45,9 +46,9 @@ func CheckAndUpdate(cfg config.Config) {
 				continue
 			}
 			//delete previous, create from new image
-			err = client.RestartContainer(ctx, ctr.ID)
+			err = client.RecreateContainer(ctx, ctr.ID)
 			if err != nil {
-				log.Error("Restart failed:", err)
+				log.Error("Restart failed", err)
 			}
 
 		}

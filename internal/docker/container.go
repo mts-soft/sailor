@@ -2,11 +2,13 @@ package docker
 
 import (
 	"context"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/image"
 	"io"
 	"sailor/internal/registry"
 	"strings"
+
+	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/image"
+	"github.com/docker/docker/api/types/network"
 )
 
 type Container struct {
@@ -16,6 +18,30 @@ type Container struct {
 
 func (c *Client) RestartContainer(ctx context.Context, containerID string) error {
 	return c.cli.ContainerRestart(ctx, containerID, container.StopOptions{})
+}
+func (c *Client) RecreateContainer(ctx context.Context, containerID string) error {
+	json, err := c.cli.ContainerInspect(ctx, containerID)
+	if err != nil {
+		return err
+	}
+
+	//stop remove old container
+	_ = c.cli.ContainerStop(ctx, containerID, container.StopOptions{})
+	_ = c.cli.ContainerRemove(ctx, containerID, container.RemoveOptions{})
+
+	// prepare networking config
+	networking := &network.NetworkingConfig{
+		EndpointsConfig: json.NetworkSettings.Networks,
+	}
+
+	//create new container
+	resp, err := c.cli.ContainerCreate(ctx, json.Config, json.HostConfig, networking, nil, json.Name)
+	if err != nil {
+		return err
+	}
+
+	//start container
+	return c.cli.ContainerStart(ctx, resp.ID, container.StartOptions{})
 }
 
 /* func (c *Client) PullImage(ctx context.Context, image_ string) error {
