@@ -2,6 +2,7 @@ package docker
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"sailor/internal/registry"
 	"strings"
@@ -19,12 +20,13 @@ type Container struct {
 func (c *Client) RestartContainer(ctx context.Context, containerID string) error {
 	return c.cli.ContainerRestart(ctx, containerID, container.StopOptions{})
 }
-func (c *Client) RecreateContainer(ctx context.Context, containerID string) error {
+func (c *Client) RecreateContainer(ctx context.Context, containerID string, prune bool) error {
 	json, err := c.cli.ContainerInspect(ctx, containerID)
 	if err != nil {
 		return err
 	}
 
+	oldImageID := json.Image
 	//stop remove old container
 	_ = c.cli.ContainerStop(ctx, containerID, container.StopOptions{})
 	_ = c.cli.ContainerRemove(ctx, containerID, container.RemoveOptions{})
@@ -41,7 +43,21 @@ func (c *Client) RecreateContainer(ctx context.Context, containerID string) erro
 	}
 
 	//start container
-	return c.cli.ContainerStart(ctx, resp.ID, container.StartOptions{})
+	err = c.cli.ContainerStart(ctx, resp.ID, container.StartOptions{})
+	if err != nil {
+		return err
+	}
+	if prune {
+		_, err = c.cli.ImageRemove(ctx, oldImageID, image.RemoveOptions{
+			Force:         true,
+			PruneChildren: true,
+		})
+		if err != nil {
+			return fmt.Errorf("failed to remove old image %s: %w", oldImageID, err)
+		}
+
+	}
+	return nil
 }
 
 /* func (c *Client) PullImage(ctx context.Context, image_ string) error {

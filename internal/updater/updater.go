@@ -46,7 +46,7 @@ func CheckAndUpdate(cfg config.Config) {
 				continue
 			}
 			//delete previous, create from new image
-			err = client.RecreateContainer(ctx, ctr.ID)
+			err = client.RecreateContainer(ctx, ctr.ID, cfg.PruneImages)
 			if err != nil {
 				log.Error("Restart failed", err)
 			}

@@ -15,12 +15,14 @@ type Config struct {
 	Containers    []string
 	RegistryAuth  registry.AuthConfig
 	WatchedRepos  []string
+	PruneImages   bool
 }
 
 func Load() Config {
 	if err := godotenv.Load(".env"); err != nil {
 		log.Info("No .env file loaded:", err)
 	}
+	prune := getenv("SAILOR_PRUNE_IMAGES", "false") == "true"
 	intervalStr := getenv("SAILOR_INTERVAL", "300")
 	intervalSec, err := strconv.Atoi(intervalStr)
 	if err != nil {
@@ -44,6 +46,7 @@ func Load() Config {
 			IsBearer: getenv("SAILOR_AUTH_BEARER", "false") == "true",
 		},
 		WatchedRepos: watched,
+		PruneImages:  prune,
 	}
 }
 
