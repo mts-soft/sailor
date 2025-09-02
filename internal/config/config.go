@@ -19,9 +19,7 @@ type Config struct {
 }
 
 func Load() Config {
-	if err := godotenv.Load(".env"); err != nil {
-		log.Info("No .env file loaded:", err)
-	}
+	godotenv.Load(".env")
 	prune := getenv("SAILOR_PRUNE_IMAGES", "false") == "true"
 	intervalStr := getenv("SAILOR_INTERVAL", "300")
 	intervalSec, err := strconv.Atoi(intervalStr)
