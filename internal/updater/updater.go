@@ -23,7 +23,6 @@ func CheckAndUpdate(cfg config.Config) {
 		return
 	}
 	for _, ctr := range containers {
-
 		registryURL, repo, tag := docker.ParseImageRef(ctr.Image)
 		if len(cfg.WatchedRepos) > 0 {
 			if !isWatchedRepo(ctr.Image, cfg.WatchedRepos) {
@@ -38,6 +37,7 @@ func CheckAndUpdate(cfg config.Config) {
 			log.Error("Registry error:", err)
 			continue
 		}
+
 		if ctr.ImageID != latest {
 			log.Info("Updating container:", ctr.ID)
 			err := client.PullImage(ctx, ctr.Image, cfg.RegistryAuth, registryURL)
@@ -51,8 +51,11 @@ func CheckAndUpdate(cfg config.Config) {
 				log.Error("Restart failed", err)
 			}
 
+		} else {
+			log.Info("Image is latest")
+			log.Info(ctr.ImageID)
+			log.Info(latest)
 		}
-
 	}
 
 }
