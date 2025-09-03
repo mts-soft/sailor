@@ -41,6 +41,7 @@ func CheckAndUpdate(cfg config.Config) {
 
 		if ctr.ImageID != latest {
 			log.Info("*******************")
+			log.Info("check latest")
 			log.Info(ctr.ImageID)
 			log.Info(latest)
 			log.Info("*******************")
