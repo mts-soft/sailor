@@ -3,6 +3,7 @@ package docker
 import (
 	"context"
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/client"
 )
 
@@ -24,4 +25,8 @@ func (c *Client) ListContainers(ctx context.Context) ([]container.Summary, error
 		return nil, err
 	}
 	return containers, nil
+}
+
+func (c *Client) InspectImage(ctx context.Context, imageRef string) (image.InspectResponse, error) {
+	return c.cli.ImageInspect(ctx, imageRef)
 }

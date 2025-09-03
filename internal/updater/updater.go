@@ -39,7 +39,21 @@ func CheckAndUpdate(cfg config.Config) {
 			continue
 		}
 
-		if ctr.ImageID != latest {
+		imgInspect, err := client.InspectImage(ctx, ctr.Image)
+		if err != nil {
+			log.Error("Image inspect failed:", err)
+			continue
+		}
+
+		if len(imgInspect.RepoDigests) == 0 {
+			log.Info("No RepoDigest found for", ctr.Image)
+			continue
+		}
+
+		localDigest := imgInspect.RepoDigests[0]
+		localHash := strings.Split(localDigest, "@")[1]
+
+		if localHash != latest {
 			log.Info("*******************")
 			log.Info("check latest")
 			log.Info(ctr.ImageID)
@@ -59,7 +73,7 @@ func CheckAndUpdate(cfg config.Config) {
 
 		} else {
 			log.Info("Image is latest")
-			log.Info(ctr.ImageID)
+			log.Info(localHash)
 			log.Info(latest)
 		}
 	}
