@@ -67,3 +67,6 @@ Watched repos:
 [ghcr.io/your-org/your_image]
 Pulling image: ghcr.io/your-org/your_image:dev
 ```
+
+## License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
