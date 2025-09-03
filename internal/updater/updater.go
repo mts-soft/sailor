@@ -31,6 +31,7 @@ func CheckAndUpdate(cfg config.Config) {
 
 			}
 		}
+
 		latest, err := registry.GetLatestDigest(repo, tag, cfg.RegistryAuth, registryURL)
 
 		if err != nil {
@@ -39,6 +40,10 @@ func CheckAndUpdate(cfg config.Config) {
 		}
 
 		if ctr.ImageID != latest {
+			log.Info("*******************")
+			log.Info(ctr.ImageID)
+			log.Info(latest)
+			log.Info("*******************")
 			log.Info("Updating container:", ctr.ID)
 			err := client.PullImage(ctx, ctr.Image, cfg.RegistryAuth, registryURL)
 			if err != nil {

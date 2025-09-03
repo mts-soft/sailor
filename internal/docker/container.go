@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"sailor/internal/registry"
+	"sailor/pkg/log"
 	"strings"
 
 	"github.com/docker/docker/api/types/container"
@@ -54,6 +55,8 @@ func (c *Client) RecreateContainer(ctx context.Context, containerID string, prun
 		})
 		if err != nil {
 			return fmt.Errorf("failed to remove old image %s: %w", oldImageID, err)
+		} else {
+			log.Info("Oldest image removed.")
 		}
 
 	}
